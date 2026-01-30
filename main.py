@@ -8,7 +8,7 @@ import sys
 from typing import Optional
 from pydantic import BaseModel, Field
 
-from copilot import CopilotClient, CopilotSession, MessageOptions, SessionConfig, SessionEvent
+from copilot import CopilotClient, CopilotSession, SessionConfig, SessionEvent
 from copilot.generated.session_events import SessionEventType
 from copilot.tools import define_tool
 
@@ -42,15 +42,25 @@ async def main() -> None:
         if event.type == SessionEventType.ASSISTANT_MESSAGE_DELTA and delta_content:
             sys.stdout.write(delta_content)
             sys.stdout.flush()
-        elif event.type == SessionEventType.SESSION_IDLE:
-            print()
     
     session.on(handle_event)
 
-    message_options: MessageOptions = MessageOptions(prompt = "What's the weather like in Seattle and Tokyo?")
+    print("🌤️  Weather Assistant (type 'exit' to quit)")
+    print("   Try: 'What's the weather in Paris?' or 'Compare weather in NYC and LA'\n")
 
-    await session.send_and_wait(message_options)
-    
+    while True:
+        try:
+            user_input: str = input("You: ")
+        except EOFError:
+            break
+
+        if user_input.lower() == "exit":
+            break
+
+        sys.stdout.write("Assistant: ")
+        await session.send_and_wait({"prompt": user_input})
+        print("\n")
+
     await client.stop()
 
 
